@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+    <meta name="theme-color" content="#000000">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <title>未来世界 — Future World</title>
+    <link rel="stylesheet" href="css/style.css?v=6.9">
+    <link rel="stylesheet" href="css/components.css?v=6.9">
+</head>
+<body>
+<div id="app">
+
+    <!-- ====== 侧边抽屉菜单 ====== -->
+    <div class="drawer-overlay hidden" id="drawerOverlay" onclick="closeDrawer()"></div>
+    <aside class="drawer hidden" id="drawerMenu">
+        <div class="drawer-user">
+            <span class="drawer-avatar" id="drawerAvatar">👦</span>
+            <div>
+                <div class="drawer-name" id="drawerName">小明</div>
+                <div class="drawer-sub" id="drawerLevel">L0 · 启蒙勇者</div>
+            </div>
+        </div>
+        <div class="drawer-stats">
+            <div class="drawer-stat"><span id="drawerFollow">0</span><span>关注</span></div>
+            <div class="drawer-stat"><span id="drawerFans">0</span><span>粉丝</span></div>
+            <div class="drawer-stat"><span id="drawerLikes">0</span><span>获赞</span></div>
+        </div>
+        <div class="drawer-menu">
+            <div class="drawer-item" onclick="navigateTo('create');closeDrawer()"><span>🎬</span>视频拍摄</div>
+            <div class="drawer-item" onclick="navigateTo('friends');closeDrawer()"><span>🌍</span>国际交友</div>
+            <div class="drawer-item" onclick="navigateTo('messages');closeDrawer()"><span>💬</span>消息中心</div>
+            <div class="drawer-item" onclick="openLearnPage();closeDrawer()"><span>🏰</span>闯关挑战</div>
+            <div class="drawer-item" onclick="navigateTo('profile');closeDrawer()"><span>⭐</span>我的收藏</div>
+            <div class="drawer-item" onclick="navigateTo('profile');closeDrawer()"><span>📜</span>学习记录</div>
+        </div>
+        <div class="drawer-divider"></div>
+        <div class="drawer-menu">
+            <div class="drawer-item" onclick="openAI();closeDrawer()"><span>🤖</span>AI助手</div>
+            <div class="drawer-item" onclick="showSettings();closeDrawer()"><span>⚙️</span>设置</div>
+        </div>
+    </aside>
+
+    <!-- ====== 顶部导航栏 ====== -->
+    <header class="top-bar" id="topBar">
+        <button class="top-hamburger" onclick="toggleDrawer()">☰</button>
+        <nav class="top-tabs" id="topTabs">
+            <button class="top-tab active" data-feed="recommend">推荐</button>
+            <button class="top-tab top-tab-live" data-feed="follow">
+                关注<span class="live-dot"></span>
+            </button>
+            <button class="top-tab" data-feed="hot">热点</button>
+            <button class="top-tab" data-feed="english">英语</button>
+            <button class="top-tab" data-feed="coding">编程</button>
+            <button class="top-tab" data-feed="video">拍摄</button>
+            <button class="top-tab" data-feed="challenge">闯关</button>
+            <button class="top-tab top-tab-ai" id="llmConnectBtn" onclick="openLLMConnect()">🤖AI</button>
+        </nav>
+        <button class="top-search" onclick="showSearch()">🔍</button>
+    </header>
+
+    <!-- ====== 搜索页 ====== -->
+    <div class="search-page hidden" id="searchPage">
+        <div class="search-bar">
+            <button class="search-back" onclick="hideSearch()">←</button>
+            <input type="text" placeholder="搜索内容..." id="searchInput" autofocus>
+            <button class="search-clear hidden" id="searchClear" onclick="clearSearch()">✕</button>
+        </div>
+        <div class="search-hot">
+            <div class="search-title">🔥 热门搜索</div>
+            <div class="search-tags">
+                <span class="search-tag">英语词汇</span><span class="search-tag">编程入门</span>
+                <span class="search-tag">视频拍摄</span><span class="search-tag">闯关挑战</span>
+                <span class="search-tag">国际交友</span><span class="search-tag">AI助手</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== 主内容 ====== -->
+    <main class="feed-container" id="feedContainer">
+        <!-- 视频流卡片由JS动态渲染 -->
+        <div id="feedList"></div>
+    </main>
+
+    <!-- ====== 底部导航 ====== -->
+    <nav class="bottom-bar" id="bottomBar">
+        <button class="bottom-btn active" data-page="home" onclick="switchToFeed()">
+            <span class="bottom-icon">🏠</span><span class="bottom-label">首页</span>
+        </button>
+        <button class="bottom-btn" data-page="english" onclick="enterEnglishOrSelect()">
+            <span class="bottom-icon">📖</span><span class="bottom-label">英语</span>
+        </button>
+        <button class="bottom-btn bottom-center" onclick="navigateTo('create')">
+            <span class="bottom-center-icon">+</span>
+            <span class="bottom-label center-label"></span>
+        </button>
+        <button class="bottom-btn" data-page="coding" onclick="openCodingPage()">
+            <span class="bottom-icon">💻</span><span class="bottom-label">编程</span>
+        </button>
+        <button class="bottom-btn" data-page="profile" onclick="navigateTo('profile')">
+            <span class="bottom-icon">👤</span><span class="bottom-label">我</span>
+        </button>
+    </nav>
+
+    <!-- ====== 子页面容器 ====== -->
+    <div class="page-overlay hidden" id="pageOverlay">
+        <div class="page-content" id="pageContent"></div>
+    </div>
+
+    <!-- ====== 英语沉浸式页面 Overlay ====== -->
+    <div class="eng-page-overlay hidden" id="englishPageOverlay">
+        <div class="ep-content" id="englishPageContent"></div>
+    </div>
+
+</div>
+
+<!-- Toast -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="js/storage.js?v=6.9"></script>
+<script src="js/english.js?v=6.9"></script>
+<script src="js/school-data.js?v=6.9"></script>
+<script src="js/unit-map.js?v=6.9"></script>
+<script src="js/english-pages.js?v=6.9"></script>
+<script src="js/programming.js?v=6.9"></script>
+<script src="js/app.js?v=6.9"></script>
+</body>
+</html>
